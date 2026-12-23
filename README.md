@@ -75,18 +75,18 @@ All three raw files are ignored by `.gitignore` and must be downloaded separatel
 
 ## Experimental design
 
-| Stage | Script or output tag | Description |
-|---|---|---|
-| Stage 1 | EDA | Dataset verification, missingness audit, constant and near-constant feature detection, correlation pairs (`|r| >= 0.95`), weekly and monthly fail rates |
-| Stage 2 | Preprocessing sensitivity | Compares missingness cutoffs (`20%`, `40%`, `50%`), `median` vs `mean` imputation, and optional `MissingIndicator` columns using XGBoost |
-| Stage 3 | Chronological split | Splits data by timestamp into 70% development (`60%` train + `10%` validation slice) and untouched 30% future hold-out |
-| EXP1 | Baseline models | Default Random Forest, XGBoost, and MLP with no resampling evaluated at threshold `0.5` |
-| EXP2 | Imbalance strategies | Compares `none`, `class_weight` (Random Forest and XGBoost only), and `smote` (all three models) using out-of-fold F2 threshold calibration |
-| EXP3 | Feature selection | Evaluates full retained feature set vs `corr95 + mutual_info` with `k` in `[15, 30, 50, 100]` |
-| Stage 7 | Controlled tuning | 4-config grid search per model using `TimeSeriesSplit(4)` optimizing PR-AUC (Average Precision) |
-| EXP4 | Temporal vs random | Compares 5-block rolling-origin evaluation inside the 70% window against `5x5` repeated stratified CV (Friedman and Wilcoxon tests with Bonferroni correction), plus KS and PSI covariate shift and Wald interaction concept drift test |
-| Final hold-out | Untouched 30% test | Evaluates the final calibrated pipelines once with Hanley-McNeil AUC SE, 2,000-iteration paired bootstrap AUC differences, and hypergeometric triage benchmark vs random inspection |
-| EXP5 | Interpretation | Selects one winner via pre-specified rolling-origin criteria; runs SHAP `TreeExplainer` (global bar, beeswarm, local FAIL and PASS cases) for tree models or permutation importance for MLP |
+## Experimental design
+
+| Stage | Execution order | Tag | Description |
+|---|---|---|---|
+| Stage 1 | 1 | EDA | Dataset verification, missingness audit, constant and near-constant feature detection, correlation pairs (`|r| >= 0.95`), weekly and monthly fail rates |
+| Stage 3 | 2 | Chronological split | Splits data by timestamp into 70% development (`60%` train and `10%` validation slice) and untouched 30% future hold-out (executed before Stage 2 to prevent leakage) |
+| Stage 2 | 3 | Preprocessing sensitivity | Compares missingness cutoffs (`20%`, `40%`, `50%`), `median` vs `mean` imputation, and optional `MissingIndicator` columns using XGBoost on training partitions |
+| Stage 4 | 4 | EXP1 (baseline models) | Default Random Forest, XGBoost, and MLP with no resampling evaluated at threshold `0.5` |
+| Stage 5 | 5 | EXP2 (imbalance strategies) | Compares `none`, `class_weight` (Random Forest and XGBoost only), and `smote` (all three models) using out-of-fold F2 threshold calibration |
+| Stage 6 | 6 | EXP3 (feature selection) | Evaluates full retained feature set vs `corr95` and `mutual_info` with `k` in `[15, 30, 50, 100]` |
+| Stage 7 | 7 | Controlled tuning | 4-config grid search per model using `TimeSeriesSplit(4)` optimizing PR-AUC (average precision) |
+| Stage 8 | 8 | EXP4, final hold-out, and EXP5 | 5-block rolling-origin vs `5x5` stratified CV (Friedman and Wilcoxon tests with Bonferroni correction), KS/PSI covariate shift and Wald concept drift test, one-time 30% hold-out evaluation, and SHAP or permutation importance |
 
 ---
 
@@ -292,6 +292,7 @@ WARNING: Validation slice has only 2 FAIL observations (< 10). Single-slice tuni
 - `final_chronological_holdout_results.csv`, `final_holdout_paired_bootstrap.csv`
 - `exp5_interpretation_summary.json`
 - `exp5_shap_global_importance.csv`, `exp5_local_explanation_highest_risk_fail.csv`, `exp5_local_explanation_highest_risk_pass.csv` (when Random Forest or XGBoost wins), or `exp5_permutation_importance.csv` (when MLP wins)
+
 
 ### Figures (`results/figures/`)
 
