@@ -2,7 +2,7 @@ import argparse
 import json
 import platform
 import time
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import imblearn
 import joblib
@@ -13,6 +13,7 @@ import scipy
 import shap
 import sklearn
 import xgboost
+from sklearn.base import clone
 from sklearn.model_selection import StratifiedKFold, TimeSeriesSplit
 
 from src.config import (
@@ -81,6 +82,9 @@ def tune_model_on_dev(
     imbalance_strategy: str = "class_weight",
     selector=None,
     missing_threshold: float = PRIMARY_MISSING_THRESHOLD,
+    impute_strategy: str = "median",
+    add_missing_indicators: bool = False,
+    corr_threshold: Optional[float] = None,
 ) -> Dict:
     tscv = TimeSeriesSplit(n_splits=4)
     grid = get_param_grid(model_name)
@@ -97,13 +101,17 @@ def tune_model_on_dev(
             if len(np.unique(y_tr)) < 2 or len(np.unique(y_va)) < 2:
                 continue
             eff_strategy = "none" if (model_name == "MLP" and imbalance_strategy == "class_weight") else imbalance_strategy
+            fold_selector = clone(selector) if selector is not None else None
             pipe = build_pipeline(
                 model_name=model_name,
                 imbalance_strategy=eff_strategy,
                 y_train=y_tr.to_numpy(),
                 params=params,
                 missing_threshold=missing_threshold,
-                selector=selector,
+                impute_strategy=impute_strategy,
+                add_missing_indicators=add_missing_indicators,
+                corr_threshold=corr_threshold,
+                selector=fold_selector,
             )
             pipe.fit(X_tr, y_tr)
             probs = pipe.predict_proba(X_va)[:, 1]
@@ -134,26 +142,37 @@ def get_oof_probs_time_series(
     imbalance_strategy: str,
     params: Dict,
     missing_threshold: float = PRIMARY_MISSING_THRESHOLD,
+    impute_strategy: str = "median",
+    add_missing_indicators: bool = False,
+    corr_threshold: Optional[float] = None,
     selector=None,
 ):
     tscv = TimeSeriesSplit(n_splits=5)
-    oof_y, oof_p = [], []
+    oof_y: List[np.ndarray] = []
+    oof_p: List[np.ndarray] = []
     for tr_i, va_i in tscv.split(X_dev):
         X_tr, y_tr = X_dev.iloc[tr_i], y_dev.iloc[tr_i]
         X_va, y_va = X_dev.iloc[va_i], y_dev.iloc[va_i]
         if len(np.unique(y_tr)) < 2:
             continue
+        eff_strategy = "none" if (model_name == "MLP" and imbalance_strategy == "class_weight") else imbalance_strategy
+        fold_selector = clone(selector) if selector is not None else None
         pipe = build_pipeline(
             model_name=model_name,
-            imbalance_strategy=imbalance_strategy,
+            imbalance_strategy=eff_strategy,
             y_train=y_tr.to_numpy(),
             params=params,
             missing_threshold=missing_threshold,
-            selector=selector,
+            impute_strategy=impute_strategy,
+            add_missing_indicators=add_missing_indicators,
+            corr_threshold=corr_threshold,
+            selector=fold_selector,
         )
         pipe.fit(X_tr, y_tr)
         oof_p.append(pipe.predict_proba(X_va)[:, 1])
         oof_y.append(y_va.to_numpy())
+    if not oof_y:
+        raise ValueError("No valid time-series folds produced out-of-fold predictions.")
     return np.concatenate(oof_y), np.concatenate(oof_p)
 
 
@@ -170,7 +189,7 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
         f"Missing={summary['missing_pct']:.2f}% | Constant={summary['n_constant_features']}"
     )
 
-    print("[Stage 3] Building chronological splits...")
+    print("[Stage 3] Building chronological splits (executed before Stage 2 to prevent leakage)...")
     split = make_chronological_split(y, timestamps)
     split["stats_df"].to_csv(TABLES_DIR / "stage3_chronological_split_summary.csv", index=False)
     if split["warning"]:
@@ -199,16 +218,23 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
                     imbalance_strategy="class_weight",
                     y_train=y_train.to_numpy(),
                     missing_threshold=miss_thr,
+                    impute_strategy=strategy,
+                    add_missing_indicators=add_ind,
                 )
-                pipe.steps[0][1].impute_strategy = strategy
-                pipe.steps[0][1].add_missing_indicators = add_ind
                 t0 = time.perf_counter()
                 pipe.fit(X_train, y_train)
                 dt = time.perf_counter() - t0
                 n_kept = len(get_pipeline_feature_names(pipe))
                 p_val = pipe.predict_proba(X_val)[:, 1]
                 p_oof_y, p_oof = get_oof_probs_time_series(
-                    "XGBoost", X_dev, y_dev, "class_weight", {}, missing_threshold=miss_thr
+                    model_name="XGBoost",
+                    X_dev=X_dev,
+                    y_dev=y_dev,
+                    imbalance_strategy="class_weight",
+                    params={},
+                    missing_threshold=miss_thr,
+                    impute_strategy=strategy,
+                    add_missing_indicators=add_ind,
                 )
                 m = compute_all_metrics(p_oof_y, p_oof, threshold=0.5)
                 prep_rows.append(
@@ -227,7 +253,7 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
                 )
     pd.DataFrame(prep_rows).to_csv(TABLES_DIR / "stage2_preprocessing_sensitivity.csv", index=False)
 
-    print("[EXP1] Baseline model comparison (no resampling, default configs)...")
+    print("[Stage 4 / EXP1] Baseline model comparison (no resampling, default configs)...")
     exp1_rows = []
     exp1_test_probs = {}
     exp1_cms = []
@@ -246,10 +272,10 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
         exp1_rows.append({"model": name, "split": "test_30pct_default_0.5", "fit_time_s": fit_s, **m_test})
         exp1_cms.append((f"{name} (thr=0.5)", np.array([[m_test["tn"], m_test["fp"]], [m_test["fn"], m_test["tp"]]])))
     pd.DataFrame(exp1_rows).to_csv(TABLES_DIR / "exp1_baseline_comparison.csv", index=False)
-    plot_roc_pr_curves(y_test.to_numpy(), exp1_test_probs, "EXP1 Baseline", FIGURES_DIR / "exp1_roc_pr_curves.png")
+    plot_roc_pr_curves(y_test.to_numpy(), exp1_test_probs, "EXP1 baseline", FIGURES_DIR / "exp1_roc_pr_curves.png")
     plot_confusion_matrix_grid(exp1_cms, FIGURES_DIR / "exp1_confusion_matrices.png")
 
-    print("[EXP2] Class imbalance strategies (No resampling vs Class weighting vs SMOTE)...")
+    print("[Stage 5 / EXP2] Class imbalance strategies (none vs class_weight vs smote)...")
     exp2_rows = []
     best_imb_by_model = {}
     for name in MODEL_NAMES:
@@ -275,7 +301,7 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
         best_imb_by_model[name] = best_strat
     pd.DataFrame(exp2_rows).to_csv(TABLES_DIR / "exp2_imbalance_experiments.csv", index=False)
 
-    print("[EXP3] Feature selection vs full retained feature set...")
+    print("[Stage 6 / EXP3] Feature selection vs full retained feature set...")
     exp3_rows = []
     for name in MODEL_NAMES:
         strat = best_imb_by_model[name]
@@ -301,25 +327,28 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
                 imbalance_strategy=strat,
                 y_train=y_dev.to_numpy(),
                 corr_threshold=CORRELATION_REDUNDANCY_THRESHOLD,
-                selector=selector,
+                selector=clone(selector),
             )
             t0 = time.perf_counter()
             pipe_k.fit(X_dev, y_dev)
             fit_k = time.perf_counter() - t0
+            n_kept_k = len(get_pipeline_feature_names(pipe_k))
+
             oof_y_k, oof_p_k = get_oof_probs_time_series(
-                name,
-                X_dev,
-                y_dev,
-                strat,
-                {},
-                selector=TopKFeatureSelector(k=k, method="mutual_info", random_state=RANDOM_STATE),
+                model_name=name,
+                X_dev=X_dev,
+                y_dev=y_dev,
+                imbalance_strategy=strat,
+                params={},
+                corr_threshold=CORRELATION_REDUNDANCY_THRESHOLD,
+                selector=selector,
             )
             m_k = compute_all_metrics(oof_y_k, oof_p_k, threshold=select_f2_threshold(oof_y_k, oof_p_k)[0])
             exp3_rows.append(
                 {
                     "model": name,
                     "selector": f"corr95_MI_top_{k}",
-                    "n_features": k,
+                    "n_features": n_kept_k,
                     "fit_time_s": fit_k,
                     **m_k,
                 }
@@ -339,7 +368,7 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
     with open(TABLES_DIR / "stage7_selected_configs.json", "w", encoding="utf-8") as f:
         json.dump({"imbalance_strategy": best_imb_by_model, "best_params": tuned_params}, f, indent=2)
 
-    print("[EXP4] Temporal generalization (rolling-origin vs 5x5 random CV + drift tests)...")
+    print("[Stage 8 / EXP4] Temporal generalization (rolling-origin vs 5x5 random CV and drift tests)...")
     rolling_splits = make_rolling_origin_splits(split["dev_idx"], timestamps, y)
     rolling_rows = []
     rolling_feature_tracker = []
@@ -437,7 +466,7 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
         rand_holdout_rows.append({"model": name, "protocol": "random_stratified_70_30", **m_r})
     pd.DataFrame(rand_holdout_rows).to_csv(TABLES_DIR / "exp4_random_holdout_benchmark.csv", index=False)
 
-    print("[Final Hold-Out] Evaluating untouched chronological 30% future hold-out ONCE...")
+    print("[Stage 8 / Final hold-out] Evaluating untouched chronological 30% future hold-out once...")
     final_rows = []
     final_test_probs = {}
     final_pipelines = {}
@@ -501,7 +530,7 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
     final_df = pd.DataFrame(final_rows)
     final_df.to_csv(TABLES_DIR / "final_chronological_holdout_results.csv", index=False)
     plot_roc_pr_curves(
-        y_test.to_numpy(), final_test_probs, "Final Chronological 30% Hold-Out", FIGURES_DIR / "final_holdout_roc_pr.png"
+        y_test.to_numpy(), final_test_probs, "Final chronological 30% hold-out", FIGURES_DIR / "final_holdout_roc_pr.png"
     )
     plot_confusion_matrix_grid(final_cms, FIGURES_DIR / "final_holdout_confusion_matrices.png")
 
@@ -513,7 +542,7 @@ def main(tuning_mode: str = "dev_rolling_cv") -> None:
             boot_rows.append({"model_a": a, "model_b": b, **b_res})
     pd.DataFrame(boot_rows).to_csv(TABLES_DIR / "final_holdout_paired_bootstrap.csv", index=False)
 
-    print("[Selection & EXP5] Selecting best model using pre-specified rolling/calibration criteria...")
+    print("[Stage 8 / EXP5] Selecting best model using pre-specified rolling and calibration criteria...")
     roll_means = rolling_df.groupby("model")["roc_auc"].mean().to_dict()
     cal_f2_map = dict(zip(final_df["model"], final_df["cal_f2_score"]))
     best_model_name = max(MODEL_NAMES, key=lambda m: (roll_means.get(m, 0.0), cal_f2_map.get(m, 0.0)))
