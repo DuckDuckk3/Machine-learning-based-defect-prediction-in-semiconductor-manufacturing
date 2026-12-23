@@ -330,22 +330,5 @@ WARNING: Validation slice has only 2 FAIL observations (< 10). Single-slice tuni
 
 ---
 
-## References and citation
-
-Dataset citation:
-
-- McCann, M., and Johnston, A. (2008). *SECOM* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C54305
-
-Related literature referenced in the research report:
-
-- Salem, M., Taheri, S., and Yuan, J. S. (2018). An experimental evaluation of fault diagnosis from imbalanced and incomplete data for smart semiconductor manufacturing. *Big Data and Cognitive Computing*, 2(4), 30. https://doi.org/10.3390/bdcc2040030
-- Park, S., et al. (2024). Imbalanced data handling and scaling combinations on SECOM semiconductor manufacturing data. *Sensors*, 24(17), 5461. https://doi.org/10.3390/s24175461
-- Allahverdi, and Akbarzadeh (2026). Temporal evaluation, distribution shift, and F2 screening on SECOM. *Journal of Engineering and Applied Science*, 73:507. https://doi.org/10.1186/s44147-026-01371-2
-
----
-
-## Suggested GitHub topics
-
-When publishing this repository on GitHub, add these topics under **About → Settings → Topics**:
-
-`machine-learning`, `semiconductor-manufacturing`, `secom`, `defect-prediction`, `imbalanced-learning`, `smote`, `random-forest`, `xgboost`, `mlp`, `shap`, `temporal-validation`, `data-drift`, `scikit-learn`, `google-colab`
+## License
+MIT License
