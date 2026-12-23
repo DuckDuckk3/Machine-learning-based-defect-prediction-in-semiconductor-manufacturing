@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+data/processed/*.parquet
+data/processed/*.npz
+results/models/*.joblib
+.DS_Store
+Thumbs.db

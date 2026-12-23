@@ -1,0 +1,48 @@
+from pathlib import Path
+
+RANDOM_STATE = 42
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DATA_RAW_DIR = PROJECT_ROOT / "data" / "raw"
+DATA_PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
+NOTEBOOKS_DIR = PROJECT_ROOT / "notebooks"
+RESULTS_DIR = PROJECT_ROOT / "results"
+FIGURES_DIR = RESULTS_DIR / "figures"
+TABLES_DIR = RESULTS_DIR / "tables"
+MODELS_DIR = RESULTS_DIR / "models"
+
+SECOM_DATA_FILE = DATA_RAW_DIR / "secom.data"
+SECOM_LABELS_FILE = DATA_RAW_DIR / "secom_labels.data"
+SECOM_NAMES_FILE = DATA_RAW_DIR / "secom.names"
+
+PRIMARY_MISSING_THRESHOLD = 0.50
+MISSING_THRESHOLD_SENSITIVITY = [0.20, 0.40, 0.50]
+NEAR_CONSTANT_DOMINANCE = 0.99
+CORRELATION_REDUNDANCY_THRESHOLD = 0.95
+FEATURE_SELECTION_K_VALUES = [15, 30, 50, 100]
+
+TRAIN_RATIO = 0.60
+VAL_RATIO = 0.10
+TEST_RATIO = 0.30
+INITIAL_ROLLING_RATIO = 0.15
+N_ROLLING_BLOCKS = 5
+RANDOM_CV_SPLITS = 5
+RANDOM_CV_REPEATS = 5
+MIN_RECOMMENDED_VAL_FAILS = 10
+
+MODEL_NAMES = ["RandomForest", "XGBoost", "MLP"]
+BOOTSTRAP_ITERATIONS = 2000
+MIN_THRESHOLD_PRED_RATE = 0.01
+MAX_THRESHOLD_PRED_RATE = 0.95
+
+
+def ensure_directories() -> None:
+    for directory in [
+        DATA_RAW_DIR,
+        DATA_PROCESSED_DIR,
+        NOTEBOOKS_DIR,
+        FIGURES_DIR,
+        TABLES_DIR,
+        MODELS_DIR,
+    ]:
+        directory.mkdir(parents=True, exist_ok=True)

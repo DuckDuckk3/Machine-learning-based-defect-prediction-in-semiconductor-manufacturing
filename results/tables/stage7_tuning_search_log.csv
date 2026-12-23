@@ -1,0 +1,13 @@
+model,params,mean_cv_pr_auc,mean_cv_roc_auc
+RandomForest,"{""n_estimators"": 300, ""max_depth"": 10, ""min_samples_split"": 5, ""min_samples_leaf"": 3, ""max_features"": ""sqrt""}",0.2050989850839034,0.6799420883779091
+RandomForest,"{""n_estimators"": 300, ""max_depth"": 20, ""min_samples_split"": 5, ""min_samples_leaf"": 5, ""max_features"": ""sqrt""}",0.1574952153949029,0.6235246306160473
+RandomForest,"{""n_estimators"": 500, ""max_depth"": 15, ""min_samples_split"": 10, ""min_samples_leaf"": 4, ""max_features"": ""sqrt""}",0.14130834901179792,0.6220255791627025
+RandomForest,"{""n_estimators"": 300, ""max_depth"": null, ""min_samples_split"": 5, ""min_samples_leaf"": 3, ""max_features"": 0.1}",0.20480014206319783,0.6499654214106869
+XGBoost,"{""n_estimators"": 150, ""learning_rate"": 0.03, ""max_depth"": 3, ""subsample"": 0.8, ""colsample_bytree"": 0.6, ""reg_alpha"": 0.5, ""reg_lambda"": 2.0}",0.21218582962880128,0.6589765492757347
+XGBoost,"{""n_estimators"": 200, ""learning_rate"": 0.05, ""max_depth"": 3, ""subsample"": 0.8, ""colsample_bytree"": 0.6, ""reg_alpha"": 0.5, ""reg_lambda"": 2.0}",0.18126888525092905,0.6242667890603225
+XGBoost,"{""n_estimators"": 200, ""learning_rate"": 0.05, ""max_depth"": 5, ""subsample"": 0.8, ""colsample_bytree"": 0.8, ""reg_alpha"": 0.1, ""reg_lambda"": 1.0}",0.1631177641482654,0.6050442602630559
+XGBoost,"{""n_estimators"": 300, ""learning_rate"": 0.03, ""max_depth"": 4, ""subsample"": 0.7, ""colsample_bytree"": 0.5, ""reg_alpha"": 1.0, ""reg_lambda"": 3.0}",0.21932151928153507,0.6047653311986516
+MLP,"{""hidden_layer_sizes"": [64, 32], ""alpha"": 0.001, ""learning_rate_init"": 0.001, ""batch_size"": 32, ""activation"": ""relu""}",0.10748725231575952,0.6018278806967992
+MLP,"{""hidden_layer_sizes"": [128, 64], ""alpha"": 0.001, ""learning_rate_init"": 0.001, ""batch_size"": 32, ""activation"": ""relu""}",0.09847646496285456,0.5882370335031489
+MLP,"{""hidden_layer_sizes"": [128, 64], ""alpha"": 0.01, ""learning_rate_init"": 0.0005, ""batch_size"": 32, ""activation"": ""relu""}",0.09710681734325338,0.5835849279856932
+MLP,"{""hidden_layer_sizes"": [64], ""alpha"": 0.01, ""learning_rate_init"": 0.001, ""batch_size"": 64, ""activation"": ""tanh""}",0.10788578891275596,0.6114044744384047

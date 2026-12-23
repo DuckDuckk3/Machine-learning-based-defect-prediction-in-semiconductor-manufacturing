@@ -1,0 +1,27 @@
+metric,value
+n_observations,1567
+n_features,590
+n_pass,1463
+n_fail,104
+fail_rate,0.06636885768985322
+total_cells,924530
+missing_cells,41951
+missing_pct,4.537548808583821
+duplicate_rows_features,0
+timestamp_missing,0
+timestamp_min,2008-07-19 11:55:00
+timestamp_max,2008-10-17 06:07:00
+timestamp_monotonic_raw,True
+out_of_order_steps_raw,0
+duplicate_timestamps,33
+names_file_present,True
+names_excerpt,"Title: SECOM Data Set Abstract: Data from a semi-conductor manufacturing process ----------------------------------------------------- Data Set Characteristics: Multivariate Number of Instances: 1567 Area: Computer Attribute Characteristics: Real Number of Attributes: 591 Date Donated: 2008-11-19 Associated Tasks: Classification, Causal-Discovery Missing Values? Yes ----------------------------------------------------- Source: Authors: Michael McCann, Adrian Johnston ----------------------------------------------------- Data Set Information: A complex modern semi-conductor manufacturing proces"
+n_features_with_any_missing,538
+n_features_missing_gt_20pct,32
+n_features_missing_gt_40pct,32
+n_features_missing_gt_50pct,28
+max_row_missing,152
+median_row_missing,24.0
+n_constant_features,116
+n_near_constant_99pct_features,6
+n_high_corr_pairs_abs_r_ge_095,272

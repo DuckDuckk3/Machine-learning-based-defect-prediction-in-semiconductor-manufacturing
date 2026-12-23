@@ -1,0 +1,67 @@
+{
+  "best_model": "RandomForest",
+  "n_features_explained": 444,
+  "method": "SHAP TreeExplainer",
+  "top_features": [
+    {
+      "feature": "Sensor_060",
+      "mean_abs_shap": 0.0333765745761957
+    },
+    {
+      "feature": "Sensor_029",
+      "mean_abs_shap": 0.008344011134783686
+    },
+    {
+      "feature": "Sensor_342",
+      "mean_abs_shap": 0.006387374779117131
+    },
+    {
+      "feature": "Sensor_206",
+      "mean_abs_shap": 0.006107754152251761
+    },
+    {
+      "feature": "Sensor_130",
+      "mean_abs_shap": 0.005795621505588596
+    },
+    {
+      "feature": "Sensor_478",
+      "mean_abs_shap": 0.0057324222608242
+    },
+    {
+      "feature": "Sensor_034",
+      "mean_abs_shap": 0.0054520503559715204
+    },
+    {
+      "feature": "Sensor_469",
+      "mean_abs_shap": 0.005402567757935733
+    },
+    {
+      "feature": "Sensor_104",
+      "mean_abs_shap": 0.005276004645569854
+    },
+    {
+      "feature": "Sensor_418",
+      "mean_abs_shap": 0.004906497537748301
+    },
+    {
+      "feature": "Sensor_572",
+      "mean_abs_shap": 0.004835325493055734
+    },
+    {
+      "feature": "Sensor_248",
+      "mean_abs_shap": 0.004637796842811798
+    },
+    {
+      "feature": "Sensor_065",
+      "mean_abs_shap": 0.004184753029944013
+    },
+    {
+      "feature": "Sensor_291",
+      "mean_abs_shap": 0.004107560766653566
+    },
+    {
+      "feature": "Sensor_461",
+      "mean_abs_shap": 0.004038835267733891
+    }
+  ]
+}

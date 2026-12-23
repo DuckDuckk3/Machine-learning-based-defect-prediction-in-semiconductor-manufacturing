@@ -1,0 +1,27 @@
+{
+  "friedman_stat": 10.0,
+  "friedman_p": 0.006737946999085468,
+  "pairwise": [
+    {
+      "model_a": "RandomForest",
+      "model_b": "XGBoost",
+      "wilcoxon_stat": 0.0,
+      "p_raw": 0.0625,
+      "p_bonferroni": 0.1875
+    },
+    {
+      "model_a": "RandomForest",
+      "model_b": "MLP",
+      "wilcoxon_stat": 0.0,
+      "p_raw": 0.0625,
+      "p_bonferroni": 0.1875
+    },
+    {
+      "model_a": "XGBoost",
+      "model_b": "MLP",
+      "wilcoxon_stat": 0.0,
+      "p_raw": 0.0625,
+      "p_bonferroni": 0.1875
+    }
+  ]
+}

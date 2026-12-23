@@ -1,0 +1,13 @@
+{
+  "n_sensors_tested": 444,
+  "pct_ks_significant_005": 86.03603603603604,
+  "pct_psi_ge_025": 40.54054054054054,
+  "concept_drift_interaction": {
+    "interaction_coef": -0.5313062424393123,
+    "odds_ratio": 0.5878366108276931,
+    "ci_low": 0.18494096858212447,
+    "ci_high": 1.868444205081276,
+    "p_value": 0.367849205537487,
+    "pooled_defects": 28
+  }
+}
