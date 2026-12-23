@@ -1,15 +1,11 @@
 # Machine learning-based defect prediction in semiconductor manufacturing
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![pandas](https://img.shields.io/badge/pandas-2.2%2B-150458?logo=pandas&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.5%2B-F7931E?logo=scikitlearn&logoColor=white)
 ![XGBoost](https://img.shields.io/badge/XGBoost-2.1%2B-189AB4)
 ![imbalanced-learn](https://img.shields.io/badge/imbalanced--learn-0.12%2B-4B8BBE)
 ![SHAP](https://img.shields.io/badge/SHAP-0.45%2B-FF4B4B)
-![Google Colab](https://img.shields.io/badge/Google%20Colab-CPU%20ready-F9AB00?logo=googlecolab&logoColor=white)
 ![Dataset](https://img.shields.io/badge/Dataset-UCI%20SECOM-2E7D32)
-![DOI](https://img.shields.io/badge/DOI-10.24432%2FC54305-0052CC)
-![Validation](https://img.shields.io/badge/Validation-Chronological-6A1B9A)
 ![Task](https://img.shields.io/badge/Task-Binary%20classification-37474F)
 
 Reproducible end-to-end experimental pipeline evaluating **Random Forest**, **XGBoost**, and **Multi-Layer Perceptron (MLP)** on the UCI SECOM semiconductor manufacturing dataset under strict leakage-free preprocessing and chronological validation.
